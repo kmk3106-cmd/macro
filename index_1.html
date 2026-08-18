@@ -189,7 +189,7 @@
   <header>
     <h1>사이클 빌더</h1>
     <span class="badge">BETA</span>
-    <span class="verbadge" id="appVer">v-2026-08-17-4</span>
+    <span class="verbadge" id="appVer">v-2026-08-18-1</span>
     <span style="flex:1"></span>
     <span class="note" id="hdr-date"></span>
     <span class="note" style="display:flex;align-items:center;gap:6px"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span>정상</span>
@@ -240,7 +240,7 @@
 
   <div class="card"><h2>전역 설정</h2>
     <div class="row"><div class="label">파일 제목</div><input type="text" id="title" value="내조립매크로"></div>
-    <div class="row"><div class="label">버전<small>최신 버전이 자동으로 채워지며 추출 파일명 뒤에 붙습니다</small></div><div style="display:flex;align-items:center;gap:8px"><button class="ibtn" onclick="bumpVer(-1)" title="내리기">−</button><input type="text" id="ver" value="v-2026-08-17-4" style="width:90px;text-align:center"><button class="ibtn" onclick="bumpVer(1)" title="올리기">+</button></div></div>
+    <div class="row"><div class="label">버전<small>최신 버전이 자동으로 채워지며 추출 파일명 뒤에 붙습니다</small></div><div style="display:flex;align-items:center;gap:8px"><button class="ibtn" onclick="bumpVer(-1)" title="내리기">−</button><input type="text" id="ver" value="v-2026-08-18-1" style="width:90px;text-align:center"><button class="ibtn" onclick="bumpVer(1)" title="올리기">+</button></div></div>
     <div class="row"><div class="label">마우스 detail<small>클릭 안 먹으면 맞추기</small></div><input type="text" id="detail" value="1439888"></div>
     <div class="row"><div class="label">클릭 딜레이 배수<small>렉으로 밀릴 때 높이기 (1.0=원본) · 1.02·1.05처럼 미세 조절 가능</small></div><div style="display:flex;align-items:center;gap:8px"><input type="range" id="delayMul" min="1" max="3" step="0.01" value="1" oninput="syncDelay(this.value)"><input type="number" id="delayNum" min="1" max="3" step="0.01" value="1.00" style="width:64px;text-align:center" onchange="syncDelay(this.value)"><span id="delayVal" class="pv">배</span></div></div>
     <div class="row"><div class="label">절전모드 자동 삽입<small>10분 이상 사냥 대기 구간에 절전 ON/OFF 자동 (CPU 절감) · 시련의던전·파티던전·정비 제외</small></div><label style="cursor:pointer"><input type="checkbox" id="ecoToggle" checked onchange="render()"> 사용</label></div>
@@ -272,9 +272,12 @@
 
   <div class="card changelog" id="sec-log" style="display:none"><h2>변경 이력</h2>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap">
-      <div class="note">빌더에 반영된 수정 사항을 버전별로 정리합니다. 현재 버전 <b id="curVerText">v-2026-08-17-4</b>.</div>
+      <div class="note">빌더에 반영된 수정 사항을 버전별로 정리합니다. 현재 버전 <b id="curVerText">v-2026-08-18-1</b>.</div>
       <button class="btn" onclick="showPage(&#39;builder&#39;)">빌더로 돌아가기</button>
     </div>
+    <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-18-1</span><span class="logdate">2026-08-18</span></div>
+      <div class="logbody"><b>미믹처치·턴언데드 초 단위 설정</b><ul>
+        <li>시련의던전 미믹처치·턴언데드 사냥 시간을 분과 초로 세밀하게 설정 (예: 3분 30초)</li></ul></div></div>
     <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-17-4</span><span class="logdate">2026-08-17</span></div>
       <div class="logbody"><b>감옥 앞 기란마을 검사 정밀화</b><ul>
         <li>감옥 직전의 실제 마을 상태를 추적해서 판정 (장비찾고입기 등이 웰던으로 옮기는 것 반영)</li>
@@ -619,14 +622,14 @@ function ecoWait(c, waitMs){
   // 남은 37초는 자연 소화 (다음 동작이 c+waitMs 부터)
   return {e, t:c+waitMs};
 }
-function huntSkill(t,minutes){const e=[],T=minutes*60000,S=SIPATI;
+function huntSkill(t,seconds){const e=[],T=seconds*1000,S=SIPATI;
   const si=1000/S.skill_per_sec, ti=S.tele_interval_sec*1000, marks=[];
   for(let m=0;m<T;m+=si)marks.push([m,'s']);
   for(let m=ti;m<T;m+=ti)marks.push([m,'t']);
   marks.sort((a,b)=>a[0]-b[0]);
   for(const [m,k] of marks){const p=k==='s'?S.skill_pos:S.tele_pos;e.push(ev("513",t+m,p[0],p[1]),ev("514",t+m+70,p[0],p[1]));}
   return{e,t:t+T};}
-function huntAuto(t,minutes){const S=SIPATI,T=minutes*60000;
+function huntAuto(t,seconds){const S=SIPATI,T=seconds*1000;
   // 오토 켜고 시간만 대기(클릭 없음). 오토는 입장부에서 이미 누름.
   return{e:[],t:t+T};}
 function enterStage(t,seg){const e=[],S=SIPATI;let c=t;
@@ -643,12 +646,15 @@ function enterStage(t,seg){const e=[],S=SIPATI;let c=t;
   e.push(...tap(c,S.auto_pos));c+=2000;      // 오토 켜기
   return{e,t:c};}
 function sipatiHunt(step,t){const S=SIPATI,e=[];let c=t;
-  const stages=[['mimic',step.mimicMin], ['turn',step.turnMin]];   // 시련의던전 = 미믹처치3 먼저 + 턴언데드3 나중 (파티던전 분리됨)
+  // 미믹처치 먼저 + 턴언데드 나중. 각 시간 = 분*60+초 (초 단위)
+  const mimicSec=(step.mimicMin||2)*60+(step.mimicSec||0);
+  const turnSec=(step.turnMin||2)*60+(step.turnSec||0);
+  const stages=[['mimic',mimicSec], ['turn',turnSec]];
   for(let si=0;si<stages.length;si++){
-    const [key,min]=stages[si];
+    const [key,sec]=stages[si];
     const seg=S[key];
     const en=enterStage(c,seg);e.push(...en.e);c=en.t;      // 입장
-    const h = seg.hunt_type==='skill' ? huntSkill(c,min) : huntAuto(c,min);
+    const h = seg.hunt_type==='skill' ? huntSkill(c,sec) : huntAuto(c,sec);
     e.push(...h.e);c=h.t;                                    // 사냥 N분
     e.push(...tap(c,S.center_tap));c+=20000;              // 성공창 닫기(상단 안전탭) → 20초
     e.push(...tap(c,S.return_pos));c+=6000;               // 귀환 (귀환후 6초)
@@ -658,7 +664,7 @@ function partyHunt(step,t){const S=SIPATI,e=[];let c=t;
   // 파티던전 단독 (레벨 70 캐릭만 입장 가능 → 별도 부품으로 분리)
   const seg=S.party, min=step.partyMin||5;
   const en=enterStage(c,seg);e.push(...en.e);c=en.t;      // 입장
-  const h=huntAuto(c,min);e.push(...h.e);c=h.t;           // 사냥 N분(오토)
+  const h=huntAuto(c,min*60);e.push(...h.e);c=h.t;        // 사냥 N분(오토) — 초 단위로 변환
   // 사냥 후 사망패널티 창(죽는 캐릭만 뜸) → 재시작 5초간격 여러번. 귀환은 재시작이 대체.
   c+=10000;                                               // 사망패널티 창 뜰 때까지 대기
   for(let k=0;k<6;k++){e.push(...tap(c,S.death_restart));c+=5000;}  // 재시작 6회, 5초 간격
@@ -765,8 +771,8 @@ function render(){
     let parts = cyc.parts.length? cyc.parts.map((s,pi)=>{
       const p=PMAP[s.id]||{name:s.id,desc:''};let extra='';
       if(s.id==='dungeon'){
-        extra='<div class="inl">미믹처치3 <input type="range" min="1" max="30" value="'+(s.mimicMin||2)+'" oninput="setP('+ci+','+pi+',\'mimicMin\',this.value)"><input type="number" value="'+(s.mimicMin||2)+'" onchange="setP('+ci+','+pi+',\'mimicMin\',this.value)">분 <span style="color:var(--dim);font-size:10px">오토</span></div>'
-          +'<div class="inl">턴언데드3 <input type="range" min="1" max="30" value="'+(s.turnMin||2)+'" oninput="setP('+ci+','+pi+',\'turnMin\',this.value)"><input type="number" value="'+(s.turnMin||2)+'" onchange="setP('+ci+','+pi+',\'turnMin\',this.value)">분 <span style="color:var(--amber);font-size:10px">스킬연타</span></div>'
+        extra='<div class="inl">미믹처치3 <input type="number" min="0" max="60" value="'+(s.mimicMin||2)+'" style="width:48px" onchange="setP('+ci+','+pi+',\'mimicMin\',this.value)">분 <input type="number" min="0" max="59" value="'+(s.mimicSec||0)+'" style="width:48px" onchange="setP('+ci+','+pi+',\'mimicSec\',this.value)">초 <span style="color:var(--dim);font-size:10px">오토</span></div>'
+          +'<div class="inl">턴언데드3 <input type="number" min="0" max="60" value="'+(s.turnMin||2)+'" style="width:48px" onchange="setP('+ci+','+pi+',\'turnMin\',this.value)">분 <input type="number" min="0" max="59" value="'+(s.turnSec||0)+'" style="width:48px" onchange="setP('+ci+','+pi+',\'turnSec\',this.value)">초 <span style="color:var(--amber);font-size:10px">스킬연타</span></div>'
           ;
       }
       if(s.id==='party'){
@@ -877,9 +883,11 @@ function stepsFor(s){
   // 부품 종류별 [키, 설명, 클래스, 예상초] 배열 반환
   if(s.id==='dungeon'){
     // 입장~카드~확인(~25초) + 사냥 + 성공창닫기20초 + 귀환6초
-    const turnSec=27+(s.turnMin||2)*60+26, mimicSec=27+(s.mimicMin||2)*60+26;
-    return [['mimic','미믹처치3 입장 → 오토 사냥 '+(s.mimicMin||2)+'분 → 성공창 닫기 → 귀환','hunt',mimicSec],
-            ['turn','턴언데드3 입장 → 스킬연타 사냥 '+(s.turnMin||2)+'분 → 성공창 닫기 → 귀환','hunt',turnSec]];
+    const mSec=(s.mimicMin||2)*60+(s.mimicSec||0), tSec=(s.turnMin||2)*60+(s.turnSec||0);
+    const turnSec=27+tSec+26, mimicSec=27+mSec+26;
+    const fmtMS=(sec)=>{const m=Math.floor(sec/60),ss=sec%60;return m+'분'+(ss>0?' '+ss+'초':'');};
+    return [['mimic','미믹처치3 입장 → 오토 사냥 '+fmtMS(mSec)+' → 성공창 닫기 → 귀환','hunt',mimicSec],
+            ['turn','턴언데드3 입장 → 스킬연타 사냥 '+fmtMS(tSec)+' → 성공창 닫기 → 귀환','hunt',turnSec]];
   }
   if(s.id==='party'){
     // 입장(설정창60초 포함 ~90초) + 사냥 + 재시작 6회(45초)
@@ -967,7 +975,7 @@ function addP(ci,id){let s={id};if(id==='dungeon')s={id,turnMin:2,mimicMin:2};
       else if(id==='schedule_run')s={id,schedMin:65};if(id==='field')s={id,min:20,tele:true,teleIv:12};cycles[ci].parts.push(s);render();}
 function delP(ci,pi){cycles[ci].parts.splice(pi,1);render();}
 function moveP(ci,pi,d){const a=cycles[ci].parts,j=pi+d;if(j<0||j>=a.length)return;[a[pi],a[j]]=[a[j],a[pi]];render();}
-function setP(ci,pi,k,v){const s=cycles[ci].parts[pi];if(k==='tele')s.tele=v;else if(k==='unlimited')s.unlimited=v;else if(k==='hunt')s.hunt=Math.max(10,Math.min(600,+v));else if(k==='min')s.min=Math.max(1,Math.min(1440,+v));else if(k==='teleIv')s.teleIv=Math.max(3,Math.min(60,+v));else if(k==='turnMin')s.turnMin=Math.max(1,Math.min(30,+v));else if(k==='mimicMin')s.mimicMin=Math.max(1,Math.min(30,+v));else if(k==='partyMin')s.partyMin=Math.max(1,Math.min(30,+v));else if(k==='schedMin')s.schedMin=Math.max(1,Math.min(600,+v));else if(k==='huntMin')s.huntMin=Math.max(1,Math.min(1440,+v));else if(k==='tele')s.tele=v;else if(k==='teleIv')s.teleIv=Math.max(3,Math.min(60,+v));render();}
+function setP(ci,pi,k,v){const s=cycles[ci].parts[pi];if(k==='tele')s.tele=v;else if(k==='unlimited')s.unlimited=v;else if(k==='hunt')s.hunt=Math.max(10,Math.min(600,+v));else if(k==='min')s.min=Math.max(1,Math.min(1440,+v));else if(k==='teleIv')s.teleIv=Math.max(3,Math.min(60,+v));else if(k==='turnMin')s.turnMin=Math.max(0,Math.min(60,+v));else if(k==='mimicMin')s.mimicMin=Math.max(0,Math.min(60,+v));else if(k==='mimicSec')s.mimicSec=Math.max(0,Math.min(59,+v));else if(k==='turnSec')s.turnSec=Math.max(0,Math.min(59,+v));else if(k==='partyMin')s.partyMin=Math.max(1,Math.min(30,+v));else if(k==='schedMin')s.schedMin=Math.max(1,Math.min(600,+v));else if(k==='huntMin')s.huntMin=Math.max(1,Math.min(1440,+v));else if(k==='tele')s.tele=v;else if(k==='teleIv')s.teleIv=Math.max(3,Math.min(60,+v));render();}
 
 const LS_KEY='purpleMacroLayouts';
 function getStore(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'{}');}catch(e){return {};}}
