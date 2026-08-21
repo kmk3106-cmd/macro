@@ -189,7 +189,7 @@
   <header>
     <h1>사이클 빌더</h1>
     <span class="badge">BETA</span>
-    <span class="verbadge" id="appVer">v-2026-08-18-1</span>
+    <span class="verbadge" id="appVer">v-2026-08-21-1</span>
     <span style="flex:1"></span>
     <span class="note" id="hdr-date"></span>
     <span class="note" style="display:flex;align-items:center;gap:6px"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span>정상</span>
@@ -240,7 +240,7 @@
 
   <div class="card"><h2>전역 설정</h2>
     <div class="row"><div class="label">파일 제목</div><input type="text" id="title" value="내조립매크로"></div>
-    <div class="row"><div class="label">버전<small>최신 버전이 자동으로 채워지며 추출 파일명 뒤에 붙습니다</small></div><div style="display:flex;align-items:center;gap:8px"><button class="ibtn" onclick="bumpVer(-1)" title="내리기">−</button><input type="text" id="ver" value="v-2026-08-18-1" style="width:90px;text-align:center"><button class="ibtn" onclick="bumpVer(1)" title="올리기">+</button></div></div>
+    <div class="row"><div class="label">버전<small>최신 버전이 자동으로 채워지며 추출 파일명 뒤에 붙습니다</small></div><div style="display:flex;align-items:center;gap:8px"><button class="ibtn" onclick="bumpVer(-1)" title="내리기">−</button><input type="text" id="ver" value="v-2026-08-21-1" style="width:90px;text-align:center"><button class="ibtn" onclick="bumpVer(1)" title="올리기">+</button></div></div>
     <div class="row"><div class="label">마우스 detail<small>클릭 안 먹으면 맞추기</small></div><input type="text" id="detail" value="1439888"></div>
     <div class="row"><div class="label">클릭 딜레이 배수<small>렉으로 밀릴 때 높이기 (1.0=원본) · 1.02·1.05처럼 미세 조절 가능</small></div><div style="display:flex;align-items:center;gap:8px"><input type="range" id="delayMul" min="1" max="3" step="0.01" value="1" oninput="syncDelay(this.value)"><input type="number" id="delayNum" min="1" max="3" step="0.01" value="1.00" style="width:64px;text-align:center" onchange="syncDelay(this.value)"><span id="delayVal" class="pv">배</span></div></div>
     <div class="row"><div class="label">절전모드 자동 삽입<small>10분 이상 사냥 대기 구간에 절전 ON/OFF 자동 (CPU 절감) · 시련의던전·파티던전·정비 제외</small></div><label style="cursor:pointer"><input type="checkbox" id="ecoToggle" checked onchange="render()"> 사용</label></div>
@@ -272,9 +272,13 @@
 
   <div class="card changelog" id="sec-log" style="display:none"><h2>변경 이력</h2>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap">
-      <div class="note">빌더에 반영된 수정 사항을 버전별로 정리합니다. 현재 버전 <b id="curVerText">v-2026-08-18-1</b>.</div>
+      <div class="note">빌더에 반영된 수정 사항을 버전별로 정리합니다. 현재 버전 <b id="curVerText">v-2026-08-21-1</b>.</div>
       <button class="btn" onclick="showPage(&#39;builder&#39;)">빌더로 돌아가기</button>
     </div>
+    <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-21-1</span><span class="logdate">2026-08-21</span></div>
+      <div class="logbody"><b>전체 저장본 가져오기 수정 (타 PC 이전)</b><ul>
+        <li>전체 내보내기로 만든 파일을 가져오기하면 아무것도 안 뜨던 문제 해결</li>
+        <li>가져오기가 전체 저장본/개별 계정을 자동 판별해 복원 (타 PC에서 동일 설정 사용 가능)</li></ul></div></div>
     <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-18-1</span><span class="logdate">2026-08-18</span></div>
       <div class="logbody"><b>미믹처치·턴언데드 초 단위 설정</b><ul>
         <li>시련의던전 미믹처치·턴언데드 사냥 시간을 분과 초로 세밀하게 설정 (예: 3분 30초)</li></ul></div></div>
@@ -1005,7 +1009,33 @@ function delLayout(){const nm=document.getElementById('loadSel').value;if(!nm)re
 function exportLayout(){const L=curLayout();const blob=new Blob([JSON.stringify(L,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=fullTitle()+'_빌더설정.json';a.click();URL.revokeObjectURL(url);toast('설정 파일 내보냄');}
 function importLayout(e){const f=e.target.files[0];if(!f)return;const rd=new FileReader();
-  rd.onload=ev=>{try{applyLayout(JSON.parse(ev.target.result));toast('설정 가져옴');}catch(err){toast('가져오기 실패');}};rd.readAsText(f);e.target.value='';}
+  rd.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      // 전체 저장본인지 개별 계정인지 자동 판별
+      const isSingle = data && Array.isArray(data.cycles);   // 최상위에 cycles 있으면 개별 계정
+      if(isSingle){
+        applyLayout(data);
+        toast('설정 1개 가져옴');
+      } else {
+        // 전체 저장본: {계정명:{cycles,...}} — 값이 cycles를 가진 객체인지 확인
+        const keys=Object.keys(data||{});
+        const looksStore = keys.length>0 && keys.every(k=>data[k] && typeof data[k]==='object' && Array.isArray(data[k].cycles));
+        if(looksStore){
+          // 기존 저장본과 병합 (같은 이름은 덮어씀)
+          const cur=getStore();
+          let added=0, overwritten=0;
+          for(const k of keys){ if(cur[k])overwritten++; else added++; cur[k]=data[k]; }
+          localStorage.setItem(LS_KEY, JSON.stringify(cur));
+          refreshLoadSel();
+          toast('전체 저장본 가져옴: 추가 '+added+'개'+(overwritten?', 덮어씀 '+overwritten+'개':''));
+        } else {
+          toast('알 수 없는 파일 형식입니다');
+        }
+      }
+    }catch(err){ toast('가져오기 실패: 파일이 올바르지 않습니다'); }
+  };
+  rd.readAsText(f);e.target.value='';}
 
 
 function exportStore(){const s=getStore();if(!Object.keys(s).length){toast('저장된 것이 없습니다');return;}
