@@ -189,7 +189,7 @@
   <header>
     <h1>사이클 빌더</h1>
     <span class="badge">BETA</span>
-    <span class="verbadge" id="appVer">v-2026-08-22-4</span>
+    <span class="verbadge" id="appVer">v-2026-08-22-6</span>
     <span style="flex:1"></span>
     <span class="note" id="hdr-date"></span>
     <span class="note" style="display:flex;align-items:center;gap:6px"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span>정상</span>
@@ -240,7 +240,7 @@
 
   <div class="card"><h2>전역 설정</h2>
     <div class="row"><div class="label">파일 제목</div><input type="text" id="title" value="내조립매크로"></div>
-    <div class="row"><div class="label">버전<small>최신 버전이 자동으로 채워지며 추출 파일명 뒤에 붙습니다</small></div><div style="display:flex;align-items:center;gap:8px"><button class="ibtn" onclick="bumpVer(-1)" title="내리기">−</button><input type="text" id="ver" value="v-2026-08-22-4" style="width:90px;text-align:center"><button class="ibtn" onclick="bumpVer(1)" title="올리기">+</button></div></div>
+    <div class="row"><div class="label">버전<small>최신 버전이 자동으로 채워지며 추출 파일명 뒤에 붙습니다</small></div><div style="display:flex;align-items:center;gap:8px"><button class="ibtn" onclick="bumpVer(-1)" title="내리기">−</button><input type="text" id="ver" value="v-2026-08-22-6" style="width:90px;text-align:center"><button class="ibtn" onclick="bumpVer(1)" title="올리기">+</button></div></div>
     <div class="row"><div class="label">마우스 detail<small>클릭 안 먹으면 맞추기</small></div><input type="text" id="detail" value="1439888"></div>
     <div class="row"><div class="label">클릭 딜레이 배수<small>렉으로 밀릴 때 높이기 (1.0=원본) · 1.02·1.05처럼 미세 조절 가능</small></div><div style="display:flex;align-items:center;gap:8px"><input type="range" id="delayMul" min="1" max="3" step="0.01" value="1" oninput="syncDelay(this.value)"><input type="number" id="delayNum" min="1" max="3" step="0.01" value="1.00" style="width:64px;text-align:center" onchange="syncDelay(this.value)"><span id="delayVal" class="pv">배</span></div></div>
     <div class="row"><div class="label">절전모드 자동 삽입<small>10분 이상 사냥 대기 구간에 절전 ON/OFF 자동 (CPU 절감) · 시련의던전·파티던전·정비 제외</small></div><label style="cursor:pointer"><input type="checkbox" id="ecoToggle" checked onchange="render()"> 사용</label></div>
@@ -272,9 +272,15 @@
 
   <div class="card changelog" id="sec-log" style="display:none"><h2>변경 이력</h2>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap">
-      <div class="note">빌더에 반영된 수정 사항을 버전별로 정리합니다. 현재 버전 <b id="curVerText">v-2026-08-22-4</b>.</div>
+      <div class="note">빌더에 반영된 수정 사항을 버전별로 정리합니다. 현재 버전 <b id="curVerText">v-2026-08-22-6</b>.</div>
       <button class="btn" onclick="showPage(&#39;builder&#39;)">빌더로 돌아가기</button>
     </div>
+    <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-22-6</span><span class="logdate">2026-08-22</span></div>
+      <div class="logbody"><b>턴언데드 1분 30초 일괄 변경</b><ul>
+        <li>모든 계정 시련의던전 턴언데드를 1분 30초로 일괄 변경 (1회성 — 이후 개별 조정 자유)</li></ul></div></div>
+    <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-22-5</span><span class="logdate">2026-08-22</span></div>
+      <div class="logbody"><b>시던 사이클 혈맹출석 보강</b><ul>
+        <li>시던 사이클에서 마법사상인 구매와 패스보상 사이에 혈맹출석 자동 삽입 (없는 계정만, 이미 있으면 스킵)</li></ul></div></div>
     <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-22-4</span><span class="logdate">2026-08-22</span></div>
       <div class="logbody"><b>제작 부품 추가 + 전 계정 맨 앞 배치</b><ul>
         <li>제작 부품(실측 녹화, 약 2분 21초) 정비 그룹에 추가 — 제작 반복 후 창 닫고 종료</li>
@@ -1422,6 +1428,47 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.cla
       hit=true;
     }
     if(hit){localStorage.setItem(LS_KEY,JSON.stringify(s));setTimeout(()=>toast('모든 계정 맨 앞에 제작 사이클(1번 캐릭) 추가'),5000);}
+  }catch(e){}
+})();
+
+
+// [상시] 시던 사이클: 마법사상인(shop_mage)과 패스보상(pass_reward) 사이에 혈맹출석(clan_donate) 삽입 — 이미 있으면 스킵
+(function(){
+  try{
+    const s=getStore();let hit=false;
+    for(const nm in s){
+      const L=s[nm];if(!L||!Array.isArray(L.cycles))continue;
+      L.cycles.forEach(c=>{
+        if(!Array.isArray(c.parts))return;
+        if(!c.parts.some(p=>p.id==='dungeon'))return;          // 시던 사이클만
+        if(c.parts.some(p=>p.id==='clan_donate'))return;       // 이미 혈맹출석 있으면 스킵
+        const mi=c.parts.findIndex(p=>p.id==='shop_mage');
+        if(mi<0)return;                                         // 마법사상인 없으면 스킵
+        c.parts.splice(mi+1,0,{id:'clan_donate'});              // 마법사 바로 뒤 = 패스보상 앞
+        hit=true;
+      });
+    }
+    if(hit){localStorage.setItem(LS_KEY,JSON.stringify(s));setTimeout(()=>toast('시던 사이클: 마법사상인 뒤에 혈맹출석 추가'),5300);}
+  }catch(e){}
+})();
+
+
+// [1회성] 모든 계정 시던 턴언데드 1분30초로 일괄 변경 (2026-08-22) — 이후 개별 조정 자유
+(function(){
+  try{
+    if(localStorage.getItem('mig_turn130_done'))return;
+    const s=getStore();let hit=false;
+    for(const nm in s){
+      const L=s[nm];if(!L||!Array.isArray(L.cycles))continue;
+      L.cycles.forEach(c=>{
+        if(!Array.isArray(c.parts))return;
+        c.parts.forEach(p=>{
+          if(p.id==='dungeon'){ p.turnMin=1; p.turnSec=30; hit=true; }
+        });
+      });
+    }
+    if(hit){localStorage.setItem(LS_KEY,JSON.stringify(s));setTimeout(()=>toast('모든 계정 턴언데드 1분 30초로 변경'),5100);}
+    localStorage.setItem('mig_turn130_done','1');
   }catch(e){}
 })();
 
