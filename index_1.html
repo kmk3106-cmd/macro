@@ -189,7 +189,7 @@
   <header>
     <h1>사이클 빌더</h1>
     <span class="badge">BETA</span>
-    <span class="verbadge" id="appVer">v-2026-08-22-7</span>
+    <span class="verbadge" id="appVer">v-2026-08-26-3</span>
     <span style="flex:1"></span>
     <span class="note" id="hdr-date"></span>
     <span class="note" style="display:flex;align-items:center;gap:6px"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span>정상</span>
@@ -240,7 +240,7 @@
 
   <div class="card"><h2>전역 설정</h2>
     <div class="row"><div class="label">파일 제목</div><input type="text" id="title" value="내조립매크로"></div>
-    <div class="row"><div class="label">버전<small>최신 버전이 자동으로 채워지며 추출 파일명 뒤에 붙습니다</small></div><div style="display:flex;align-items:center;gap:8px"><button class="ibtn" onclick="bumpVer(-1)" title="내리기">−</button><input type="text" id="ver" value="v-2026-08-22-7" style="width:90px;text-align:center"><button class="ibtn" onclick="bumpVer(1)" title="올리기">+</button></div></div>
+    <div class="row"><div class="label">버전<small>최신 버전이 자동으로 채워지며 추출 파일명 뒤에 붙습니다</small></div><div style="display:flex;align-items:center;gap:8px"><button class="ibtn" onclick="bumpVer(-1)" title="내리기">−</button><input type="text" id="ver" value="v-2026-08-26-3" style="width:90px;text-align:center"><button class="ibtn" onclick="bumpVer(1)" title="올리기">+</button></div></div>
     <div class="row"><div class="label">마우스 detail<small>클릭 안 먹으면 맞추기</small></div><input type="text" id="detail" value="1439888"></div>
     <div class="row"><div class="label">클릭 딜레이 배수<small>렉으로 밀릴 때 높이기 (1.0=원본) · 1.02·1.05처럼 미세 조절 가능</small></div><div style="display:flex;align-items:center;gap:8px"><input type="range" id="delayMul" min="1" max="3" step="0.01" value="1" oninput="syncDelay(this.value)"><input type="number" id="delayNum" min="1" max="3" step="0.01" value="1.00" style="width:64px;text-align:center" onchange="syncDelay(this.value)"><span id="delayVal" class="pv">배</span></div></div>
     <div class="row"><div class="label">절전모드 자동 삽입<small>10분 이상 사냥 대기 구간에 절전 ON/OFF 자동 (CPU 절감) · 시련의던전·파티던전·정비 제외</small></div><label style="cursor:pointer"><input type="checkbox" id="ecoToggle" checked onchange="render()"> 사용</label></div>
@@ -272,9 +272,26 @@
 
   <div class="card changelog" id="sec-log" style="display:none"><h2>변경 이력</h2>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap">
-      <div class="note">빌더에 반영된 수정 사항을 버전별로 정리합니다. 현재 버전 <b id="curVerText">v-2026-08-22-7</b>.</div>
+      <div class="note">빌더에 반영된 수정 사항을 버전별로 정리합니다. 현재 버전 <b id="curVerText">v-2026-08-26-3</b>.</div>
       <button class="btn" onclick="showPage(&#39;builder&#39;)">빌더로 돌아가기</button>
     </div>
+    <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-26-3</span><span class="logdate">2026-08-26</span></div>
+      <div class="logbody"><b>스케쥴 5번슬롯 순서 정정</b><ul>
+        <li>스케쥴 시작 클릭 → 5번슬롯 끌기 → 절전 순서로 정정 (시작 후 창이 닫힌 일반 화면에서 드래그)</li></ul></div></div>
+    <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-26-2</span><span class="logdate">2026-08-26</span></div>
+      <div class="logbody"><b>5번슬롯 — 2회왕복 재녹화 기준으로 교체</b><ul>
+        <li>새 녹화(내리기2·올리기2) 전체 분석 후 최적 선택: 내리기 잡기0.865 홀드257ms, 올리기 잡기0.915 홀드300ms</li>
+        <li>이전 대비 홀드가 길어짐(꾹 잡고 끌기) — 드래그 인식 개선 기대</li></ul></div></div>
+    <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-26-1</span><span class="logdate">2026-08-26</span></div>
+      <div class="logbody"><b>스케쥴 5번슬롯 드래그 위치 이동</b><ul>
+        <li>스케쥴 설정 창이 슬롯바를 가려 드래그가 안 먹던 문제 — 슬롯 드래그를 스케쥴 창 열기 전(일반 화면)으로 이동</li></ul></div></div>
+    <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-24-2</span><span class="logdate">2026-08-24</span></div>
+      <div class="logbody"><b>5번슬롯 드래그 — 15회 반복 녹화 전체 분석 후 최적 선택</b><ul>
+        <li>반복 녹화 15개 전체 비교: 잡기 좌표가 전체 평균에 가장 가깝고 이동량이 넉넉한 시퀀스 선택</li>
+        <li>내리기=#15(잡기0.857→0.950), 올리기=#14(잡기0.917→0.816) — 각 1회만 실행</li></ul></div></div>
+    <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-24-1</span><span class="logdate">2026-08-24</span></div>
+      <div class="logbody"><b>5번슬롯 드래그를 실측 녹화 시퀀스로 교체</b><ul>
+        <li>보간 드래그가 게임에 인식 안 되던 문제 — 녹화 원본 시퀀스(홀드 300~400ms + 촘촘한 무브)를 그대로 재생</li></ul></div></div>
     <div class="logentry"><div class="logmeta"><span class="logver">v-2026-08-22-7</span><span class="logdate">2026-08-22</span></div>
       <div class="logbody"><b>5번슬롯 탭 → 드래그(끌기) 수정</b><ul>
         <li>슬롯 조작이 탭이 아니라 끌기여서 안 움직이던 문제 수정 — 녹화 실측 그대로 드래그 재현</li>
@@ -729,32 +746,27 @@ function scheduleRun(step,t){
     [0.7875,0.5481, 4000],   // 사냥터 선택 → 4초
   ];
   for(const [x,y,w] of clicks){ e.push(ev("513",c,x,y),ev("514",c+120,x,y)); c+=w; }
-  // [5번슬롯] 스케쥴 시작 직전에 슬롯 드래그 (끌어올리기/끌어내리기)
+  e.push(ev("513",c,0.8885,0.9315),ev("514",c+120,0.8885,0.9315)); c+=5000;   // 스케쥴 시작 버튼 → 창 닫히고 사냥 시작
+  // [5번슬롯] 스케쥴 시작 후, 일반 화면에서 슬롯 드래그 → 이후 절전 (순서: 시작 → 슬롯 → 절전)
   if(step.slot5==='up'||step.slot5==='down'){
     const dg=slot5Drag(c, step.slot5); e.push(...dg.e); c+=dg.dur+1500;
   }
-  e.push(ev("513",c,0.8885,0.9315),ev("514",c+120,0.8885,0.9315)); c+=5000;   // 스케쥴 시작 버튼
   const min=step.schedMin||125;                      // 기본 125분(2시간5분)
   {const w=ecoWait(c,min*60000);e.push(...w.e);c=w.t;}  // N분 대기(스케쥴 — 절전 자동)
   const rp=FIELD.return_pos;
   e.push(ev("513",c,rp[0],rp[1]),ev("514",c+120,rp[0],rp[1]));c+=60000;  // 귀환 → 1분 대기(마을복귀+설정창 정리)
   return{e,t:c};
 }
-// 5번 스킬슬롯 (마법사 MP관리): 탭이 아니라 드래그(끌기)로 조작 — 실측 녹화 기반
-// down(내리기,활성): 위(0.850)에서 잡아 아래(0.920)로 끌어내림 / up(올리기,비활성): 아래(0.917)에서 잡아 위(0.840)로 끌어올림
-const SLOT5={
-  down:{from:[0.616,0.850], to:[0.616,0.920]},
-  up:{from:[0.616,0.917], to:[0.616,0.840]}
+// 5번 스킬슬롯 (마법사 MP관리): 실측 녹화 시퀀스를 그대로 재생 — 다운 후 300~400ms 홀드 + 50~60ms 간격 무브 (게임 드래그 인식 기준)
+// 2회왕복 재녹화(5번끌고내리고) 기준 최적: 내리기=#3(잡기0.865 홀드257ms→0.931) / 올리기=#2(잡기0.915 홀드300ms→0.854). 홀드 200~300ms 꾹 잡는 게 인식 핵심
+const SLOT5_SEQ={
+  down:[["513",0,0.6173,0.8654],["512",257,0.6173,0.8661],["512",267,0.6173,0.8676],["512",300,0.6173,0.8713],["512",403,0.6152,0.8891],["512",419,0.6152,0.8913],["512",475,0.6144,0.9001],["512",487,0.6144,0.9024],["512",496,0.6144,0.9038],["512",503,0.614,0.9046],["512",518,0.614,0.9068],["512",570,0.6136,0.9142],["512",614,0.6136,0.9194],["512",690,0.6131,0.9283],["512",698,0.6127,0.929],["512",729,0.6127,0.9305],["512",765,0.6127,0.9312],["514",969,0.6127,0.9312]],
+  up:[["513",0,0.6169,0.9149],["512",300,0.6169,0.9135],["512",316,0.6169,0.9127],["512",353,0.6169,0.9105],["512",362,0.6169,0.9098],["512",402,0.6169,0.9053],["512",456,0.6169,0.8942],["512",471,0.6169,0.8913],["512",501,0.6169,0.8876],["512",508,0.6169,0.8861],["512",552,0.6169,0.8787],["512",603,0.6169,0.8728],["512",612,0.6169,0.8713],["512",658,0.6169,0.8624],["512",669,0.6169,0.8609],["512",679,0.6169,0.8602],["512",680,0.6169,0.8595],["512",704,0.6169,0.8565],["512",751,0.6169,0.855],["512",752,0.6169,0.8543],["514",903,0.6169,0.8543]]
 };
 function slot5Drag(t,dir){
-  const d=SLOT5[dir]; const e=[]; const steps=8;
-  e.push(ev("513",t,d.from[0],d.from[1]));                       // 잡기
-  for(let k=1;k<=steps;k++){                                     // 끌기 (100ms 간격 보간)
-    const y=d.from[1]+(d.to[1]-d.from[1])*k/steps;
-    e.push(ev("512",t+100+k*100,d.from[0],y));
-  }
-  e.push(ev("514",t+100+steps*100+150,d.to[0],d.to[1]));         // 놓기
-  return {e, dur:100+steps*100+300};                             // 약 1.3초
+  const rows=SLOT5_SEQ[dir]; const e=[];
+  for(const r of rows){ e.push(ev(r[0], t+r[1], r[2], r[3])); }
+  return {e, dur:rows[rows.length-1][1]+300};
 }
 const HUNT_PARTS=['rift_entrance','gilan_prison','gieok_island','lastvard','atlantis','nightmare_island','teberas','tikal','chaos_ant','pirate_den','pirate_lizard','pirate_wildland','pirate_lavabon','pirate_poison','pirate_cursed','forgotten_east','forgotten_west','forgotten_south','forgotten_north','map_hwaryong','mapmove','omen_tower'];
 function huntPlace(step,t){
